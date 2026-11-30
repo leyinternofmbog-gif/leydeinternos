@@ -24,6 +24,7 @@ import {
 import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import SeccionNuevosInternos from "./SeccionNuevosInternos";
 
 // ==========================================
 // TIPOS DE DATOS
@@ -163,6 +164,26 @@ function obtenerEstado(e: Estudiante): Estado {
   if (e.meses_faltantes.length > 0) return "pendiente";
   if (obtenerAlertas(e).length > 0) return "alertas";
   return "al-dia";
+}
+
+// Mes actual en Colombia, en formato "AAAA-MM".
+function mesActualBogota(fecha = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+    year: "numeric",
+    month: "2-digit",
+  })
+    .format(fecha)
+    .slice(0, 7);
+}
+
+// Quita de los faltantes el mes en curso y los futuros.
+function soloMesesVencidos(e: Estudiante): Estudiante {
+  const actual = mesActualBogota();
+  return {
+    ...e,
+    meses_faltantes: (e.meses_faltantes || []).filter((m) => m < actual),
+  };
 }
 
 function normalizar(texto: unknown) {
@@ -435,7 +456,11 @@ export default function DashboardInternosPage() {
       }
 
       setSesionVerificada(true);
-      setEstudiantes(Array.isArray(data.estudiantes) ? data.estudiantes : []);
+      setEstudiantes(
+        Array.isArray(data.estudiantes)
+          ? data.estudiantes.map(soloMesesVencidos)
+          : []
+      );
       setAvisos(Array.isArray(data.avisos) ? data.avisos : []);
       setUltimaActualizacion(new Date());
     } catch (err) {
@@ -794,6 +819,13 @@ export default function DashboardInternosPage() {
             </div>
           </div>
         </section>
+
+        {/* NUEVOS INTERNOS */}
+        <SeccionNuevosInternos
+          estudiantes={estudiantes}
+          loading={loading}
+          onVerHistorial={abrirHistorial}
+        />
 
         {/* FILTROS */}
         <Card>

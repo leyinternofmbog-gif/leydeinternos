@@ -1,4 +1,3 @@
-
 const { verify, reply } = require('./_security');
 
 // ==========================================
@@ -119,6 +118,12 @@ const clean = v =>
     String(v || '').replace(/[^0-9]/g, '')
   ) || 0;
 
+// Compara documentos sin puntos, comas ni espacios
+const docKey = v =>
+  String(v || '')
+    .replace(/[^0-9a-z]/gi, '')
+    .toUpperCase();
+
 const month = v =>
   String(v || '').padStart(2, '0');
 
@@ -128,11 +133,20 @@ function months(start, end) {
     return [];
   }
 
-  const now = new Date();
+  // Solo cuentan los meses ya terminados (hora de Colombia)
+  const [anioHoy, mesHoy] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit'
+  })
+    .format(new Date())
+    .split('-')
+    .map(Number);
 
+  // Último mes vencido: el anterior al actual
   const limit =
-    now.getUTCFullYear() * 12 +
-    now.getUTCMonth();
+    anioHoy * 12 +
+    mesHoy - 2;
 
   let a =
     Number(start.slice(0, 4)) * 12 +
@@ -246,9 +260,9 @@ exports.handler = async (event) => {
 
     for (const r of encuestas) {
 
-      const doc = String(
-        r.documento || ''
-      ).trim();
+      const doc = docKey(
+        r.documento
+      );
 
       if (!doc) continue;
 
@@ -356,7 +370,7 @@ exports.handler = async (event) => {
         e.numero_identificacion || ''
       ).trim();
 
-      const regs = grouped.get(doc) || [];
+      const regs = grouped.get(docKey(doc)) || [];
 
       const byMonth = new Map();
 
