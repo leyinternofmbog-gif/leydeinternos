@@ -250,6 +250,24 @@ exports.handler = async (event) => {
       'Consultas REDCap completadas'
     );
 
+    // TEMPORAL: muestra a qué proyecto apunta el token de Encuestas
+    try {
+      const r = await fetch(process.env.REDCAP_API_URL, {
+        method: 'POST',
+        body: new URLSearchParams({
+          token: process.env.REDCAP_TOKEN_ENCUESTA,
+          content: 'project',
+          format: 'json'
+        }),
+        signal: AbortSignal.timeout(5000)
+      });
+      const p = await r.json();
+      console.log('Proyecto Encuestas:', r.status, p.project_id, p.project_title || p.error);
+    } catch (err) {
+      console.log('No se pudo consultar el proyecto:', err.message);
+    }
+    // FIN TEMPORAL
+
     // ======================================
     // AGRUPAR ENCUESTAS POR DOCUMENTO
     // ======================================
