@@ -25,6 +25,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import SeccionNuevosInternos from "./SeccionNuevosInternos";
+import ExplicacionAuditoria from "./ExplicacionAuditoria";
 
 // ==========================================
 // TIPOS DE DATOS
@@ -699,6 +700,15 @@ export default function DashboardInternosPage() {
           </p>
         </div>
 
+        {/* EXPLICACIÓN */}
+        <ExplicacionAuditoria
+          estudiantes={estudiantes}
+          cargando={loading}
+          alertaActiva={filtros.alerta}
+          onFiltrarAlerta={(alerta) => actualizarFiltro("alerta", alerta)}
+        />
+        
+
         {/* ERROR */}
         {error && (
           <div
@@ -822,9 +832,7 @@ export default function DashboardInternosPage() {
 
         {/* NUEVOS INTERNOS */}
         <SeccionNuevosInternos
-          estudiantes={estudiantes}
-          loading={loading}
-          onVerHistorial={abrirHistorial}
+          actualizacion={ultimaActualizacion?.getTime()}
         />
 
         {/* FILTROS */}
